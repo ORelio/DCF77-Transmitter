@@ -21,13 +21,10 @@
  *  END CONFIG
  * ============ */
 
-// Hardware Timer1 configuration for generating the 77.5 kHz carrier via its 3rd harmonic (~25.833 kHz).
-// Software PWM (analogWrite) quantizes to ~26.2 kHz (3rd harmonic ~78.6 kHz), missing the narrow DCF77 receiver filter.
-// Theoretical value: 80,000,000 Hz / (1548 * 2) = 25,839.79 Hz (3rd harmonic: 77,519.38 Hz).
-// Measured output (accounting for crystal tolerance & ISR latency): ~25,822 Hz (3rd harmonic: ~77,466 Hz).
-const uint32_t TIMER_TICKS = 1548;
+// Hardware Timer1 configuration for generating the 77.5 kHz carrier.
+// 80,000,000 Hz / (516 * 2) = 77,519.38 Hz.
+const uint32_t TIMER_TICKS = 516;
 volatile bool carrier_enabled = false;
-
 
 // Global variables initialized during setup()
 static uint8_t dcf77_data[DCF77_DATALEN];
