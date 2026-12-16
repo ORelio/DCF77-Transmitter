@@ -32,7 +32,7 @@ Make a coil with some wire. Start with a coil of ~10cm diameter with ~10 loops t
 
 A small antenna works very well if placed right behind your clock or a few centimeters away. A larger antenna (diameter ~20cm, ~6m of wire) allows transmitting up to ~1m away.
 
-> **⚠ DISCLAIMER:** Sending a stronger signal to cover a larger area is likely forbidden by your local laws. Do not use an actual antenna or send amplified signal without knowing what you are doing.
+> **⚠ DISCLAIMER:** Sending a stronger signal to cover a larger area is likely forbidden by your local laws. Do not use a production-grade antenna or send amplified signal without knowing what you are doing.
 
 ## Firmware configuration
 
@@ -96,7 +96,7 @@ For saving energy when running on battery, you can have DCF77-Transmitter run a 
 
 However, switching to intermittent mode comes with several caveats:
 
-1.  Need to wire GPIO16 (D0) to RST for waking up from deep sleep, preferably using a resistor between 470-1K Ohm to avoid [issues flashing the ESP](https://www.esp8266.com/viewtopic.php?t=13101). Otherwise, your ESP will never wake from deep sleep.
+1.  Need to wire GPIO16 (D0) to RST for waking up from deep sleep, preferably using a resistor between 470-1K Ohm to avoid [issues flashing the ESP](https://www.esp8266.com/viewtopic.php?f=13&t=13101). Otherwise, your ESP will never wake from deep sleep.
 
 2. The chosen activity period must match the time span where your clock actually tries to synchronize with the time signal, or syncing will not work. Clocks with screens usually have a sync indicator, but other do not, requiring trial and error to find a working time range.
 
@@ -132,7 +132,7 @@ Here are some instructions for installing a NTP server on Raspberry Pi OS (Raspb
 * Install NTP: `sudo apt install ntp`
 * Remove throttling in config, or your NTP client may get rate limited during testing:
   * Open `/etc/ntp.conf`
-  * Remove [`limited`](https://docs.netgate.com/tnsr/en/latest/ntp/restrictions.html) keyword from the `restrict` directive, save and close
+  * Remove [`limited`](https://www.ntp.org/documentation/4.2.8-series/accopt/) keyword from the `restrict` directive, save and close
   * Restart the NTP service to reload its config: `service ntp restart`
 
 Then note the IP address of your server and set it as NTP server:
@@ -184,7 +184,7 @@ const int tx_duration_minutes = 10;
 
 If unsure, a conservative value of start=50 and duration=20 should work well. You can try reducing the transmission time span to find minimal working values.
 
-> 🔍 Most clocks will try to sync between 50' and 10'. I could observe that my clock starts syncing at '58 and stops at '59, but sync may sometime take longer, finishing at most at 04', hence the default values above.
+> 🔍 Most clocks will try to sync between 50' and 10'. I could observe that my clock starts syncing at 58' and stops at 59', but sync may sometime take longer, finishing at most at 04', hence the default values above.
 
 > 📝 Despite configuring an accurate `correction_factor`, the ESP *will* wake up too soon or too late depending on room temperature, so just to be safe, it's better to set `tx_minute_start` ~2min sooner than needed and `tx_duration_minutes` ~4min longer than needed.
 
@@ -192,23 +192,21 @@ At this point, you should have intermittent mode fully functional. Congrats! �
 
 ## Credits
 
-Special thanks to Luigi Calligaris from [DCFake77](https://github.com/luigicalligaris/dcfake77/) for figuring out a way to work around ESP8266's PWM frequency limitation and generating the required 77.5 kHz signal:
-
-> Due to limitations in the ESP8266 SDK, generating a 77.5 kHz PWM signal is not natively supported and would require re-writing a number of drivers. To make things simpler for this implementation the PWM is run at 25.833 kHz, which results in a third harmonic signal at 77.5 kHz.
-
-Additionally, DCF77-Transmitter was made by studying the following resources:
+DCF77-Transmitter was made by studying the following resources:
 
 * [DCF77 at Wikipedia](https://en.wikipedia.org/wiki/DCF77#Time_code_interpretation)
 * [Official DCF77 documentation](https://www.ptb.de/cms/en/ptb/fachabteilungen/abt4/fb-44/ag-442/dissemination-of-legal-time/dcf77/dcf77-time-code.html)
 * [DCFake77 for ESP8266](https://github.com/luigicalligaris/dcfake77/blob/master/dcfake77-esp8266/dcf77protocol.c)
 * [DCF77 Transmitter for ESP32](https://github.com/SensorsIot/DCF77-Transmitter-for-ESP32/blob/master/DFC77_ESP32/DFC77_ESP32.ino)
 
-Long story short: `DCF77-Transmitter-for-ESP32` is fully functional but requires an ESP32, which is more expensive. `DCFake77` works on ESP8266 but has inaccuracies in the protocol implementation and lacks advanced features. This project reuses some code from `DCFake77`, ideas from `DCF77-Transmitter-for-ESP32` and improves protocol implementation using the official documentation.
+Long story short: `DCF77-Transmitter-for-ESP32` is fully functional but requires an ESP32, which is more expensive. `DCFake77` works on ESP8266 but had inaccuracies in the protocol implementation and lacks advanced features. This project reuses some code from `DCFake77`, ideas from `DCF77-Transmitter-for-ESP32` and improves protocol implementation using the official documentation.
 
-The [DCF77-Transmitter logo](images/dcf77-transmitter-logo.svg) was made specifically for this project using [Inkscape](https://inkscape.org/).
+Special thanks to [rolfn](https://github.com/rolfn) for rewriting the frequency generation routine ([#2](https://github.com/ORelio/DCF77-Transmitter/pull/2)), allowing precise 77.5 kHz carrier signal generation.
+
+I made the [DCF77-Transmitter logo](images) specifically for this project using [Inkscape](https://inkscape.org/).
 
 ## License
 
 DCF77-Transmitter is provided under [GPL v3.0](LICENSE) since [DCFake77](https://github.com/luigicalligaris/dcfake77/) is provided under that license.
 
-The [DCF77-Transmitter logo](images/dcf77-transmitter-logo.svg) is provided under [Creative Commons BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+The [DCF77-Transmitter logo](images) is provided under [Creative Commons BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).

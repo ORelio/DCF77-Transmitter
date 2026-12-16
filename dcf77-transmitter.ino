@@ -1,6 +1,5 @@
 /* (c) 2018-2020 Luigi Calligaris. GPL v2+ */
-/* (c) 2023-2024 ORelio - bug fixes and improvements */
-/* Hardware Timer1 carrier generation for ~25.83 kHz (3rd harmonic ~77.5 kHz) */
+/* (c) 2023-2026 ORelio & rolfn - bug fixes and improvements */
 
 #include <ESP8266WiFi.h>
 #include "time.h"
